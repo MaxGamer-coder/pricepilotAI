@@ -36,7 +36,7 @@ export default function LandingPage() {
         fontWeight: '300',
         lineHeight: '1.6'
       }}>
-        The futuristic AI shopping companion optimizing purchasing power across Takealot, Checkers Sixty60, Woolworths, and Amazon ZA.
+        Compare retailer offers across supported markets using a configured live shopping data provider.
       </p>
       
       {/* Interactive Linked Button Mapping */}

@@ -1,25 +1,13 @@
-﻿import { NextResponse } from 'next/server';
-
-export async function GET() {
-  const categories = ["Tech", "Home", "Grocery", "Apparel", "Gaming"];
-  const brands = ["Samsung", "Sony", "Hisense", "Nike", "Nestlé", "Defy"];
-  const stores = ["Takealot", "Checkers Sixty60", "Amazon ZA", "Woolworths", "Makro"];
-
-  const placeholderProducts = Array.from({ length: 100 }, (_, i) => {
-    const category = categories[Math.floor(Math.random() * categories.length)];
-    const brand = brands[Math.floor(Math.random() * brands.length)];
-    const store = stores[Math.floor(Math.random() * stores.length)];
-    
-    return {
-      id: String(i + 1),
-      title: `${brand} ${category} Essential ${i + 1}`,
-      price: Math.floor(Math.random() * 5000) + 199,
-      store: store,
-      eta: i % 4 === 0 ? "Same Day" : "2-3 Days",
-      stock: "In Stock",
-      url: "#"
-    };
-  });
-
-  return NextResponse.json(placeholderProducts);
+import { NextRequest, NextResponse } from 'next/server';
+import { searchShopping, marketCurrency } from '../../../lib/shopping.mjs';
+export const dynamic = 'force-dynamic';
+export async function GET(req: NextRequest) {
+ const query=req.nextUrl.searchParams.get('q')?.trim() ?? '';
+ const market=req.nextUrl.searchParams.get('market') ?? 'za';
+ if(!query || query.length>180 || !marketCurrency(market)) return NextResponse.json({error:'Enter a product and supported market.'},{status:400});
+ if(!process.env.SERPAPI_KEY) return NextResponse.json({error:'Live search is not configured. Set SERPAPI_KEY on the server.'},{status:503});
+ try {
+ const offers=await searchShopping({query,market,key:process.env.SERPAPI_KEY});
+ return NextResponse.json({offers,provider:'Google Shopping via SerpApi',market});
+ } catch {return NextResponse.json({error:'Live provider unavailable or quota exhausted. Try again later.'},{status:502});}
 }
